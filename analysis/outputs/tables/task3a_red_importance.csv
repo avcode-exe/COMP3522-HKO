@@ -1,0 +1,16 @@
+feature,importance
+cw_max_max6,0.43086308
+cw_max_sum6,0.13729252
+cw_max_max12,0.11046814
+cw_max,0.018145837
+om_wind,0.014899403
+cw_sum_lag1,0.012794921
+cw_max_sum3,0.011981383
+cw_sum_max6,0.011326821
+cw_sum_max12,0.010283477
+cw_max_max24,0.010018414
+cw_sum_sum3,0.009301441
+cw_sum,0.008883588
+om_cloud,0.008598148
+cw_sum_max3,0.008345437
+cw_sum_max24,0.008262048

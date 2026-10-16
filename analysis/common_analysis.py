@@ -1,0 +1,77 @@
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+
+ANALYSIS_DIR = Path(__file__).resolve().parent
+CACHE = ANALYSIS_DIR / "hf_cache"
+OUT = ANALYSIS_DIR / "outputs"
+FIG = OUT / "figures"
+TAB = OUT / "tables"
+for d in (OUT, FIG, TAB):
+    d.mkdir(parents=True, exist_ok=True)
+
+REPO_ID = "NotASI/COMP3522-HKO"
+
+PSR_ORDER = {"Low": 1, "Medium Low": 2, "Medium": 3, "Medium High": 4, "High": 5}
+WET_MONTHS = {4, 5, 6, 7, 8, 9}
+
+
+def load(rel):
+    p = CACHE / rel
+    return pd.read_parquet(p) if p.suffix == ".parquet" else pd.read_csv(p)
+
+
+def as_hkt(s):
+    return pd.to_datetime(s, errors="coerce", utc=True).dt.tz_convert("Asia/Hong_Kong").dt.tz_localize(None)
+
+
+def wet_season(month_series):
+    return month_series.isin(WET_MONTHS)
+
+
+def rare_event_metrics(y_true, y_pred):
+    y_true = np.asarray(y_true).astype(int)
+    y_pred = np.asarray(y_pred).astype(int)
+    H = int(((y_true == 1) & (y_pred == 1)).sum())
+    M = int(((y_true == 1) & (y_pred == 0)).sum())
+    F = int(((y_true == 0) & (y_pred == 1)).sum())
+    C = int(((y_true == 0) & (y_pred == 0)).sum())
+    N = H + M + F + C
+    pod = H / (H + M) if (H + M) > 0 else np.nan
+    far = F / (H + F) if (H + F) > 0 else np.nan
+    csi = H / (H + M + F) if (H + M + F) > 0 else np.nan
+    h_rand = (H + M) * (H + F) / N if N > 0 else 0.0
+    ets = (H - h_rand) / (H + M + F - h_rand) if (H + M + F - h_rand) > 0 else np.nan
+    fbias = (H + F) / (H + M) if (H + M) > 0 else np.nan
+    acc = (H + C) / N if N > 0 else np.nan
+    return {"hits": H, "misses": M, "false_alarms": F, "correct_rejections": C,
+            "POD": pod, "FAR": far, "CSI": csi, "ETS": ets, "frequency_bias": fbias,
+            "accuracy": acc, "base_rate": (H + M) / N if N > 0 else np.nan}
+
+
+def save_table(df, name):
+    path = TAB / name
+    df.to_csv(path, index=False)
+    print("saved table", path)
+    return path
+
+
+def save_fig(fig, name):
+    path = FIG / name
+    fig.savefig(path, dpi=130, bbox_inches="tight")
+    print("saved figure", path)
+    return path
+
+
+def setup_matplotlib():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams["figure.figsize"] = (9, 5)
+    plt.rcParams["axes.grid"] = True
+    plt.rcParams["grid.alpha"] = 0.3
+    return plt

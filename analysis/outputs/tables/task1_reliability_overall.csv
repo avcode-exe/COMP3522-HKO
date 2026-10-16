@@ -1,0 +1,2 @@
+n_snapshots,n_target_dates,n_revisions,MAR_max_temp_c,MAR_min_temp_c,mean_abs_rev_psr_step,flip_rate,mean_spread_max_temp_c,mean_spread_min_temp_c
+1096,1104,8760,0.3675799086757991,0.27203196347031966,0.17089041095890412,0.0523972602739726,2.0153985507246377,1.5579710144927537

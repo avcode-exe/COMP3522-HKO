@@ -1,0 +1,16 @@
+          Mixed Linear Model Regression Results
+==========================================================
+Model:            MixedLM Dependent Variable: abs_err_max 
+No. Observations: 136269  Method:             REML        
+No. Groups:       14      Scale:              1.9796      
+Min. group size:  8982    Log-Likelihood:     -239949.5755
+Max. group size:  9819    Converged:          Yes         
+Mean group size:  9733.5                                  
+----------------------------------------------------------
+               Coef.  Std.Err.    z    P>|z| [0.025 0.975]
+----------------------------------------------------------
+Intercept       1.566    0.168   9.313 0.000  1.237  1.896
+wet[T.True]    -0.170    0.008 -22.266 0.000 -0.185 -0.155
+lead_time_days  0.079    0.001  53.611 0.000  0.076  0.082
+Group Var       0.395    0.093                            
+==========================================================

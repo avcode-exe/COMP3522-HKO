@@ -1,0 +1,29 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:            abs_err_max   R-squared:                       0.078
+Model:                            OLS   Adj. R-squared:                  0.078
+Method:                 Least Squares   F-statistic:                     2310.
+Date:                Tue, 13 Oct 2026   Prob (F-statistic):               0.00
+Time:                        21:33:36   Log-Likelihood:            -2.4873e+05
+No. Observations:              136269   AIC:                         4.975e+05
+Df Residuals:                  136263   BIC:                         4.975e+05
+Df Model:                           5                                         
+Covariance Type:            nonrobust                                         
+================================================================================================
+                                   coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------------------------
+Intercept                        1.4969      0.012    128.338      0.000       1.474       1.520
+wet[T.True]                     -0.1625      0.008    -19.981      0.000      -0.178      -0.147
+C(region)[T.Kowloon]            -0.3198      0.011    -29.827      0.000      -0.341      -0.299
+C(region)[T.Lantau]              0.9141      0.013     68.621      0.000       0.888       0.940
+C(region)[T.New Territories]     0.0698      0.011      6.501      0.000       0.049       0.091
+lead_time_days                   0.0791      0.002     50.235      0.000       0.076       0.082
+==============================================================================
+Omnibus:                    26380.175   Durbin-Watson:                   1.497
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            52350.178
+Skew:                           1.173   Prob(JB):                         0.00
+Kurtosis:                       4.929   Cond. No.                         24.9
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.

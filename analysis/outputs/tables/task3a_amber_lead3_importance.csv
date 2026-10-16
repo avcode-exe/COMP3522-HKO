@@ -1,0 +1,16 @@
+feature,importance
+cw_max_max12,0.2127518
+cw_max_max6,0.11941671
+cw_max_max3,0.09050054
+cw_max_max24,0.07227594
+cw_sum_max3,0.036210988
+cw_max_sum24,0.02606368
+precipitation_max24,0.023390874
+cw_max,0.021319427
+cw_sum,0.01915289
+precipitation_max6,0.01799562
+doy,0.014089127
+cw_sum_max24,0.01357364
+cw_max_sum3,0.012908375
+om_pressure,0.012588388
+precipitation_sum24,0.0117641

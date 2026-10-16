@@ -225,5 +225,11 @@ processed/
 logs/
 meta/collection_log.csv
 
+# Project data (Hugging Face)
+hf_cache/
+
 # Project data collection plans
 data-collection-plan.md
+
+# Project reports
+reports/
