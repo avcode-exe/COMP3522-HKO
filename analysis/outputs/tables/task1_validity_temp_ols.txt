@@ -3,8 +3,8 @@
 Dep. Variable:            abs_err_max   R-squared:                       0.078
 Model:                            OLS   Adj. R-squared:                  0.078
 Method:                 Least Squares   F-statistic:                     2310.
-Date:                Tue, 13 Oct 2026   Prob (F-statistic):               0.00
-Time:                        21:33:36   Log-Likelihood:            -2.4873e+05
+Date:                Fri, 16 Oct 2026   Prob (F-statistic):               0.00
+Time:                        20:27:28   Log-Likelihood:            -2.4873e+05
 No. Observations:              136269   AIC:                         4.975e+05
 Df Residuals:                  136263   BIC:                         4.975e+05
 Df Model:                           5                                         
