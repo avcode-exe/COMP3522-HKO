@@ -227,3 +227,11 @@ meta/collection_log.csv
 
 # Project data collection plans
 data-collection-plan.md
+
+# Graph-stage local data (metrics and figures under graph/outputs are tracked)
+graph/hf_cache/
+graph/outputs/scores/
+graph/outputs/*.parquet
+graph/outputs/**/*.parquet
+graph/outputs/*.pt
+graph/outputs/**/*.pt
