@@ -1,0 +1,15 @@
+station_code,station_name,region,latitude,longitude,degree,component,coordinates_verified,mean_error_c
+VP1,The Peak,Hong Kong Island,22.2783,114.1406,4,0,False,2.488253526706719
+KP,King's Park,Kowloon,22.3122,114.172,7,0,False,0.08553600281382757
+TKL,Ta Kwu Ling,New Territories,22.5033,114.1633,2,1,False,-0.9838012154711624
+NGP,Ngong Ping,Lantau,22.2467,113.9133,1,2,False,3.671434942890037
+HKS,Wong Chuk Hang,Hong Kong Island,22.2467,114.1583,4,0,False,-0.34890183716946194
+HPV,Happy Valley,Hong Kong Island,22.2667,114.1833,6,0,False,-1.080428929813519
+STY,Stanley,Hong Kong Island,22.2167,114.2167,2,0,False,0.2585109114412995
+SSP,Sham Shui Po,Kowloon,22.3333,114.15,4,0,False,-0.8699203619446405
+KTG,Kwun Tong,Kowloon,22.3083,114.2233,3,0,False,0.040184142360412074
+SE1,Kai Tak,Kowloon,22.3267,114.2033,5,0,False,-0.06787176855952447
+SHA,Sha Tin,New Territories,22.3833,114.1833,3,0,False,-0.3818574624950128
+LFS,Lau Fau Shan,New Territories,22.4667,114.0167,1,1,False,-1.2764389132376164
+PLC,Tai Mei Tuk,New Territories,22.4667,114.2,1,1,False,0.018494690064276238
+HKA,Hong Kong International Airport,Lantau,22.3067,113.9133,1,2,False,-0.9834688402304566
