@@ -241,6 +241,9 @@ def validity_rainfall(fnd):
         print("rainfall validity thr=%.1f:" % thr, {k: round(v, 3) if isinstance(v, float) else v for k, v in m.items()})
     # correlation psr ordinal vs rainfall
     corr = j[["psr_ord", "obs_rain_mm"]].corr(method="spearman").iloc[0, 1]
+    save_table(pd.DataFrame([{"metric": "spearman_psr_vs_daily_rain",
+                             "value": float(corr), "n": len(j)}]),
+               "task1_validity_rainfall_spearman.csv")
     print("Spearman corr(psr_ordinal, daily rain mm) = %.3f" % corr)
     return j, corr
 

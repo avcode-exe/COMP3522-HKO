@@ -6,7 +6,7 @@ These complement the persistence/climatology/logistic/XGBoost models in task3.py
 import numpy as np
 import pandas as pd
 from common_analysis import (as_hkt, load, rare_event_metrics, save_fig, save_table,
-                             setup_matplotlib, wet_season)
+                             setup_matplotlib)
 
 from task3 import build_hourly
 

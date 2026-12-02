@@ -1,0 +1,6 @@
+pattern,models_compared,metric,agree,diagnosis
+Lead time increases error,MAE curves vs OLS vs MixedLM vs DM,"MAE slope, coefficient, DM gap",Yes,Every family shows error rising with lead; MAE grows from 1.54 to 2.20 degC and OLS/MixedLM coefficients agree at +0.079 / +0.079 degC.
+Station/region heterogeneity,OLS region terms vs MixedLM group variance vs by-region MAE,"coefficients, variance, MAE",Yes,Region effect lives between stations; the random intercept absorbs it without changing the lead/season fixed effects (group variance 0.395).
+Season affects revisions vs error,Kruskal-Wallis on revisions vs OLS/MixedLM on error,"p-values, season coefficient",No,"Target mismatch: error models find a wet-season benefit (-0.163 degC); revision size needs monthly, not wet/dry, resolution (KW month p < 0.001)."
+Skill vs reference forecasts,Diebold-Mariano vs MAE curves,"DM statistic, MAE",Yes,HKO has lower loss at all leads; DM vs climatology -5.9 at lead 9 but stays significant (p < 0.001).
+Rain signal across thresholds,Spearman vs contingency scores,"rho, CSI, FAR, frequency bias",Yes (monotone),"Association is strong but coarse; FAR (0.57) and over-forecasting (bias 1.43) grow with the threshold, so the categorical PSR cannot resolve extremes."

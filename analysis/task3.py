@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from common_analysis import (as_hkt, load, rare_event_metrics, save_fig, save_table,
+from common_analysis import (OUT, SEED, as_hkt, load, rare_event_metrics, save_fig, save_table,
                              setup_matplotlib, wet_season)
 
 plt = setup_matplotlib()
@@ -58,9 +58,6 @@ def build_hourly():
     return df
 
 
-FEATURES = None
-
-
 def feature_columns(df):
     exclude = {"any_station_amber", "any_station_red", "any_station_black"}
     return [c for c in df.columns if c not in exclude]
@@ -92,7 +89,7 @@ def tune_threshold(y_val, p_val, metric="CSI"):
     return best_t, best_score
 
 
-def run_task(df, label_col, lead, title, prefix, targets_out, shap_dump=None):
+def run_task(df, label_col, lead, title, prefix, shap_dump=None):
     d = build_target(df, label_col, lead)
     train, val, test = split(d)
     feats = feature_columns(df)
@@ -118,8 +115,9 @@ def run_task(df, label_col, lead, title, prefix, targets_out, shap_dump=None):
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
     from sklearn.pipeline import make_pipeline
-    from sklearn.metrics import roc_auc_score, average_precision_score
-    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced", C=1.0))
+    from sklearn.metrics import average_precision_score
+    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced", C=1.0,
+                                                           random_state=SEED))
     lr.fit(Xtr.fillna(0), ytr)
     p_tr, p_va, p_te = lr.predict_proba(Xtr.fillna(0))[:, 1], lr.predict_proba(Xva.fillna(0))[:, 1], lr.predict_proba(Xte.fillna(0))[:, 1]
     t_lr, _ = tune_threshold(yva, p_va)
@@ -133,7 +131,7 @@ def run_task(df, label_col, lead, title, prefix, targets_out, shap_dump=None):
     spw = (ytr == 0).sum() / max((ytr == 1).sum(), 1)
     clf = xgb.XGBClassifier(n_estimators=400, max_depth=4, learning_rate=0.05, subsample=0.8,
                             colsample_bytree=0.8, scale_pos_weight=spw, eval_metric="aucpr",
-                            tree_method="hist", n_jobs=4)
+                            tree_method="hist", n_jobs=4, random_state=SEED)
     clf.fit(Xtr.fillna(0), ytr)
     q_va, q_te = clf.predict_proba(Xva.fillna(0))[:, 1], clf.predict_proba(Xte.fillna(0))[:, 1]
     t_xgb, _ = tune_threshold(yva, q_va)
@@ -153,7 +151,7 @@ def run_task(df, label_col, lead, title, prefix, targets_out, shap_dump=None):
     save_table(imp.reset_index().rename(columns={"index": "feature", 0: "importance"}), prefix + "_importance.csv")
 
     # precision-recall curve
-    from sklearn.metrics import precision_recall_curve, average_precision_score
+    from sklearn.metrics import precision_recall_curve
     prec_l, rec_l, _ = precision_recall_curve(yte, p_te)
     prec_x, rec_x, _ = precision_recall_curve(yte, q_te)
     fig = plt.figure(figsize=(7, 5))
@@ -185,14 +183,15 @@ def run_task(df, label_col, lead, title, prefix, targets_out, shap_dump=None):
 def main():
     df = build_hourly()
     print("hourly frame:", df.shape, "| amber hours:", int(df["any_station_amber"].sum()))
-    df.to_parquet("analysis/outputs/task3_hourly_features.parquet")
+    df.to_parquet(OUT / "task3_hourly_features.parquet")
 
     all_res = []
     for lead in (1, 3, 6):
         all_res.append(run_task(df, "any_station_amber", lead, "Task3a amber ({}h ahead)".format(lead),
-                                "task3a_amber_lead{}".format(lead), None, shap_dump=("tree" if lead == 1 else None)))
+                                "task3a_amber_lead{}".format(lead),
+                                shap_dump=("tree" if lead == 1 else None)))
     for label_col, name in [("any_station_red", "red"), ("any_station_black", "black")]:
-        all_res.append(run_task(df, label_col, 1, "Task3a {} (1h ahead)".format(name), "task3a_{}".format(name), None))
+        all_res.append(run_task(df, label_col, 1, "Task3a {} (1h ahead)".format(name), "task3a_{}".format(name)))
 
     # Task 3(b): warning issuance within next 3 hours (from the warning-window labels)
     warn = load("hko/labels_warning_windows.csv")
@@ -215,13 +214,15 @@ def main():
     rows = []
     pers = d["warning_3h"].shift(3).loc[test.index].fillna(0).astype(int)
     rows.append({"model": "persistence", **rare_event_metrics(yte, pers)})
-    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced"))
+    lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, class_weight="balanced",
+                                                           random_state=SEED))
     lr.fit(Xtr, ytr); p_va = lr.predict_proba(Xva)[:, 1]; p_te = lr.predict_proba(Xte)[:, 1]
     t_lr, _ = tune_threshold(yva, p_va); m = rare_event_metrics(yte, (p_te >= t_lr).astype(int)); m["PR_AUC"] = average_precision_score(yte, p_te); m["threshold"] = t_lr
     rows.append({"model": "logistic_regression", **m})
     spw = (ytr == 0).sum() / max((ytr == 1).sum(), 1)
     clf = xgb.XGBClassifier(n_estimators=400, max_depth=4, learning_rate=0.05, subsample=0.8, colsample_bytree=0.8,
-                            scale_pos_weight=spw, eval_metric="aucpr", tree_method="hist", n_jobs=4)
+                            scale_pos_weight=spw, eval_metric="aucpr", tree_method="hist", n_jobs=4,
+                            random_state=SEED)
     clf.fit(Xtr, ytr); q_va = clf.predict_proba(Xva)[:, 1]; q_te = clf.predict_proba(Xte)[:, 1]
     t_xgb, _ = tune_threshold(yva, q_va); m = rare_event_metrics(yte, (q_te >= t_xgb).astype(int)); m["PR_AUC"] = average_precision_score(yte, q_te); m["threshold"] = t_xgb
     rows.append({"model": "xgboost", **m})

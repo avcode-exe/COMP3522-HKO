@@ -1,0 +1,9 @@
+check,value,implication
+OLS vs MixedLM lead coefficient,0.0791 vs 0.0790,Station clustering does not change the lead-time effect.
+OLS vs MixedLM wet coefficient,-0.163 vs -0.170,Season effect is robust to the random intercept.
+OLS R-squared,0.078,"Lead, season, and region explain about 8% of error variance; most error is irreducible day-to-day variability."
+"Residual shape (Jarque-Bera, skew, kurtosis)",p < 0.001; 1.17; 4.93,Heavy right-tailed residuals: typical errors are small but large-error days are common; use non-robust standard errors as approximate.
+Durbin-Watson,1.497,Positive residual autocorrelation (weather persists); DM test uses the HLN correction.
+MixedLM group variance vs scale,0.395 vs 1.980,Station differences are real but residual variance dominates; Lantau drives the tail.
+Warm bias location,max temp -0.07..+0.09 degC; min temp +1.12..+1.35 degC,"Structural, not model misspecification: territory-wide minima vs station minima."
+Rain frequency bias across thresholds,0.46 -> 1.43,"PSR over-predicts at high thresholds, which inflates FAR for heavy rain."

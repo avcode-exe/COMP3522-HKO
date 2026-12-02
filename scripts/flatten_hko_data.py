@@ -459,6 +459,12 @@ def build_warning_windows(logger):
 
 
 def build_rainstorm_labels(logger):
+    """Territory labels on the HKO AWS basis (forward-collected data only).
+
+    The HKO hourly API is latest-only, so this table is empty for the historical
+    window. Task 3(a) therefore uses the CoWIN-based labels built by
+    ``collect_cowin.build_cowin_labels`` (see README "Known limitations").
+    """
     rain_path = PROCESSED_HKO / "hko_hourly_rain.csv"
     if not rain_path.exists():
         logger.warning("build_rainstorm_labels: %s not found, skipping", rain_path)

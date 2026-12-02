@@ -1,0 +1,10 @@
+term,model,coef,ci_low,ci_high,p_value
+Intercept,OLS (region fixed),1.4969,1.474,1.52,0.0
+Intercept,MixedLM (station random),1.566,1.237,1.896,0.0
+wet = True,OLS (region fixed),-0.1625,-0.178,-0.147,0.0
+wet = True,MixedLM (station random),-0.17,-0.185,-0.155,0.0
+region = Kowloon,OLS (region fixed),-0.3198,-0.341,-0.299,0.0
+region = Lantau,OLS (region fixed),0.9141,0.888,0.94,0.0
+region = New Territories,OLS (region fixed),0.0698,0.049,0.091,0.0
+lead_time_days,OLS (region fixed),0.0791,0.076,0.082,0.0
+lead_time_days,MixedLM (station random),0.079,0.076,0.082,0.0

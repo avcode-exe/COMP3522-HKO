@@ -20,13 +20,14 @@ meta/                    stations.csv, station_mapping.csv, api_inventory.csv,
 scripts/                 collectors + processing
 logs/                    collection.log, flatten.log, quality_checks.log, reports
 tests/                   offline unit tests for parsers
+analysis/                Task 1 / Task 3 scripts + outputs/ (hf_cache/ is git-ignored)
 ```
 
 `processed/` can be copied on its own and used for analysis: every table is fully materialised, keyed consistently (string IDs), and contains no `raw/` paths. Each `processed/` folder also gets a dynamically auto-generated `README.md`. The `raw/`, `processed/`, `logs/`, and `.venv/` directories are **git-ignored** (the data is too large for GitHub; the venv is local-only).
 
 ## Setup
 
-A virtual environment already exists at `.venv/` (local only — it is git-ignored; recreate it with `python -m venv .venv` if missing). Install dependencies with:
+A virtual environment already exists at `.venv/` (local only — it is git-ignored; recreate it with `python -m venv .venv` if missing). `requirements.txt` covers both the collection pipeline and the analysis scripts. Install dependencies with:
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -140,13 +141,44 @@ These hit the live HKO APIs and return **current** data (not history), so they a
 
 # Offline parser unit tests
 .venv\Scripts\python.exe tests/test_collectors.py
+
+# or discover them all
+.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
 The generated `processed/**/README.md` files are dynamic: they discover the files and columns actually present and document each table's format, row/column counts, purpose, sources, time coverage, join keys, and a per-column schema. Flatten calls the generator automatically, so they always match the current data.
 
+## Run the analysis
+
+`analysis/` reads the published tables, not `raw/`. Populate the cache once (or point at a local `processed/` with `COMP3522_DATA_DIR`; see `.env.example`):
+
+```powershell
+.venv\Scripts\python.exe analysis/recon.py        # download NotASI/COMP3522-HKO -> analysis/hf_cache
+```
+
+Then run the whole pipeline in dependency order (or `--task1` / `--task3` separately):
+
+```powershell
+.venv\Scripts\python.exe analysis/run_all.py
+```
+
+The runner executes `task1.py` → `task1_evaluation.py` → `task3.py` → `task3_models.py`, writing tables to `analysis/outputs/tables/` and figures to `analysis/outputs/figures/`. `task1_evaluation.py` must follow `task1.py`; all stochastic models and threshold searches are seeded from `SEED` in `analysis/common_analysis.py`, so reruns are reproducible.
+
+### Clean rerun from scratch
+
+Both `analysis/hf_cache/` and `analysis/outputs/` are fully regenerable — the cache is a download, and the outputs are written only by the analysis scripts — so deleting them and rebuilding is the way to check reproducibility:
+
+```powershell
+Remove-Item -Recurse -Force analysis/hf_cache, analysis/outputs
+.venv\Scripts\python.exe analysis/recon.py     # re-download the tables
+.venv\Scripts\python.exe analysis/run_all.py   # rebuild every table and figure
+```
+
+With the same input tables, every metric CSV comes back byte-identical. The only files that legitimately differ between runs are the two statsmodels summaries (`task1_validity_temp_ols.txt`, `task1_validity_temp_mixedlm.txt`, whose header records the run date/time) and the SHAP figure (`task3a_amber_lead1_shap.png`, whose PNG bytes can change with library versions).
+
 ## Publish to Hugging Face (optional)
 
-Processed data can be published to a Hugging Face **dataset** repo (default: `NotASI/COMP3522-HKO`, public). Authentication uses the `HF_TOKEN` environment variable or a cached `huggingface-cli login`.
+Processed data can be published to a Hugging Face **dataset** repo (default: `NotASI/COMP3522-HKO`, public). Authentication uses the `HF_TOKEN` environment variable or a cached `huggingface-cli login`; copy `.env.example` to `.env` (both git-ignored) to set it locally.
 
 ```powershell
 # process, then upload processed/ in one step

@@ -1,5 +1,7 @@
+import io
 import sys
 import unittest
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -7,7 +9,10 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
+from collect_cedd import parse_cedd_rainfall
+from collect_cowin import parse_cowin_rainfall, parse_cowin_stations
 from collect_hko_daily_temp import parse_daily_temp_csv, parse_daily_temp_json
+from collect_hko_warning_history import parse_rainstorm_dat
 from collect_hko_fnd import parse_fnd
 from collect_hko_hourly_rain import parse_hourly_rain
 from collect_open_meteo import parse_open_meteo
@@ -206,6 +211,88 @@ class TestParseOpenMeteo(unittest.TestCase):
         self.assertFalse(hourly_df.iloc[0]["issue_time_known"])
         self.assertEqual(len(daily_df), 1)
         self.assertEqual(daily_df.iloc[0]["precipitation_sum"], 1.2)
+
+
+class TestParseRainstormDat(unittest.TestCase):
+    def test_parse_basic_and_escalation(self):
+        text = "\n".join([
+            "A\t2023\t3\t25\t12\t20\t2023\t3\t25\t13\t30\t1\t10",
+            "R\t2023\t3\t25\t13\t30\t2023\t3\t25\t14\t0\t0\t30",
+        ])
+        df = parse_rainstorm_dat(text, COLLECTED_AT)
+        self.assertEqual(len(df), 2)
+        first = df.iloc[0]
+        self.assertEqual(first["warning_color"], "Amber")
+        self.assertEqual(first["warning_code"], "WRAINA")
+        self.assertEqual(first["issue_datetime_hkt"], "2023-03-25T12:20:00+08:00")
+        self.assertEqual(first["cancel_datetime_hkt"], "2023-03-25T13:30:00+08:00")
+        self.assertEqual(first["duration_minutes"], 70)
+        # the Red warning is issued exactly when the Amber ends -> same episode
+        self.assertEqual(df.iloc[1]["episode_id"], first["episode_id"])
+        self.assertEqual(df.iloc[1]["episode_warning_index"], 2)
+
+    def test_hour_24_normalized_and_window_filter(self):
+        text = "B\t2023\t9\t1\t24\t0\t2023\t9\t2\t1\t0\t1\t0"
+        df = parse_rainstorm_dat(text, COLLECTED_AT)
+        self.assertEqual(df.iloc[0]["issue_datetime_hkt"], "2023-09-02T00:00:00+08:00")
+        self.assertEqual(df.iloc[0]["cancel_datetime_hkt"], "2023-09-02T01:00:00+08:00")
+        self.assertIn("hour 24", df.iloc[0]["notes"])
+        filtered = parse_rainstorm_dat(text, COLLECTED_AT, min_issue_date=datetime(2024, 1, 1))
+        self.assertEqual(len(filtered), 0)
+
+    def test_skips_malformed_lines(self):
+        df = parse_rainstorm_dat("garbage\nA\tbad", COLLECTED_AT)
+        self.assertEqual(len(df), 0)
+        self.assertIn("warning_id", df.columns)
+
+
+class TestParseCowin(unittest.TestCase):
+    @staticmethod
+    def _zip(name, text):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as archive:
+            archive.writestr(name, text)
+        return buf.getvalue()
+
+    def test_parse_cowin_rainfall(self):
+        csv_text = "station_id,obstime,rain,qcscore\nK01,2023-01-01 00:00,5.5,G\nK02,2023-01-01 00:00,M,M\n"
+        df = parse_cowin_rainfall(self._zip("60rf.csv", csv_text), 2023)
+        self.assertEqual(len(df), 2)
+        self.assertEqual(df.iloc[0]["station_id"], "K01")
+        self.assertEqual(df.iloc[0]["rain_mm_1h"], 5.5)
+        self.assertEqual(df.iloc[0]["obs_time_hkt"], "2023-01-01T00:00:00+08:00")
+        self.assertTrue(pd.isna(df.iloc[1]["rain_mm_1h"]))
+        self.assertEqual(set(df["year"]), {2023})
+
+    def test_parse_cowin_stations(self):
+        csv_text = "station,latitude,longitude\nK01,22.3,114.2\n"
+        df = parse_cowin_stations(self._zip("available.csv", csv_text), 2023)
+        self.assertEqual(df.iloc[0]["station_id"], "K01")
+        self.assertEqual(df.iloc[0]["year"], 2023)
+
+    def test_missing_member_gives_empty_frame(self):
+        df = parse_cowin_rainfall(self._zip("other.csv", "x\n"), 2023)
+        self.assertEqual(len(df), 0)
+        self.assertIn("rain_mm_1h", df.columns)
+
+
+class TestParseCedd(unittest.TestCase):
+    def test_parse_cedd_rainfall(self):
+        text = (
+            "Date,Raingauge_No,Location,Easting,Northing,Rainfall\n"
+            "20230101,N1,Central,100,200,12.5\n"
+            "20230102,N1,Central,100,200,Trace\n"
+            "20230103,N2,Sha Tin,110,210,0.5#\n"
+        )
+        df = parse_cedd_rainfall(text, 2023)
+        self.assertEqual(len(df), 3)
+        self.assertEqual(df.iloc[0]["date"], "2023-01-01")
+        self.assertEqual(df.iloc[0]["rain_mm_1d"], 12.5)
+        self.assertEqual(df.iloc[0]["station_id"], "N1")
+        self.assertTrue(df.iloc[1]["is_trace"])
+        self.assertEqual(df.iloc[1]["rain_mm_1d"], 0.0)
+        self.assertTrue(df.iloc[2]["is_incomplete"])
+        self.assertEqual(df.iloc[2]["rain_mm_1d"], 0.5)
 
 
 if __name__ == "__main__":

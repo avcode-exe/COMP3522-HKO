@@ -1,3 +1,8 @@
+"""Download the published dataset and print a quick reconnaissance of each table.
+
+Run this once before the task scripts: it populates analysis/hf_cache from the
+public Hugging Face dataset (the mirror of processed/).
+"""
 import sys
 from pathlib import Path
 
@@ -5,17 +10,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from common import load_env_file  # noqa: E402
-from huggingface_hub import snapshot_download  # noqa: E402
 
-REPO_ID = "NotASI/COMP3522-HKO"
-CACHE = Path(__file__).resolve().parent / "hf_cache"
-
-
-def load(rel):
-    p = CACHE / rel
-    if p.suffix == ".parquet":
-        return pd.read_parquet(p)
-    return pd.read_csv(p)
+from common_analysis import CACHE, DATA_DIR, REPO_ID, load  # noqa: E402
 
 
 def show(rel, cols=None, n=3):
@@ -23,8 +19,6 @@ def show(rel, cols=None, n=3):
     print("=" * 90)
     print("{}  shape={}".format(rel, df.shape))
     print("cols:", list(df.columns))
-    if "dtype" in dir():
-        pass
     print(df.dtypes.to_string())
     if cols:
         with pd.option_context("display.width", 200, "display.max_columns", 40):
@@ -32,15 +26,24 @@ def show(rel, cols=None, n=3):
     print()
 
 
-def main():
+def download():
+    from huggingface_hub import snapshot_download
+
+    if DATA_DIR != CACHE:
+        print("COMP3522_DATA_DIR is set ({}); skipping the Hugging Face download".format(DATA_DIR))
+        return
     load_env_file()
     CACHE.mkdir(parents=True, exist_ok=True)
     print("downloading {} -> {}".format(REPO_ID, CACHE))
     snapshot_download(repo_id=REPO_ID, repo_type="dataset", local_dir=str(CACHE))
+
+
+def main():
+    download()
     print("\nfiles:")
-    for f in sorted(CACHE.rglob("*")):
+    for f in sorted(DATA_DIR.rglob("*")):
         if f.is_file() and ".cache" not in f.parts:
-            print("  {:52s} {:>8} B".format(str(f.relative_to(CACHE)), f.stat().st_size))
+            print("  {:52s} {:>8} B".format(str(f.relative_to(DATA_DIR)), f.stat().st_size))
 
     show("hko/hko_fnd_archive.csv", ["issue_datetime_hkt", "target_date", "lead_time_days", "forecast_max_temp_c", "forecast_min_temp_c", "psr"])
     show("hko/hko_daily_temp_wide.csv", ["station_code", "date", "mean_temp_c", "max_temp_c", "min_temp_c"])

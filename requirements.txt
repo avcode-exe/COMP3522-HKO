@@ -1,5 +1,14 @@
+# Data collection + processing (scripts/)
 requests>=2.31
 pandas>=2.0
 numpy>=1.24
 pyarrow>=14.0
 huggingface_hub>=0.23
+
+# Analysis (analysis/) - the Task 1 / Task 3 scripts import all of these
+scipy>=1.10
+statsmodels>=0.14
+scikit-learn>=1.3
+xgboost>=2.0
+shap>=0.44
+matplotlib>=3.7
